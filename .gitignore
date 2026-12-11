@@ -31,8 +31,16 @@ Thumbs.db
 # Generated training arrays
 data/processed/*.npy
 
+# Third-party market datasets and derived assets
+data/raw/
+data/processed/
+data/advanced/
+
 # Temporary model checkpoints
 models/checkpoints/
+
+# Locally trained advanced models
+models/advanced/
 
 # Backup folders
 backups/

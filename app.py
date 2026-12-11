@@ -4,156 +4,470 @@ import os
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
 import json
+from functools import lru_cache
+from threading import Lock
+
 import numpy as np
 import pandas as pd
 import joblib
 
-from pathlib import Path
-from flask import Flask, render_template, jsonify, request
+from flask import (
+    Flask,
+    render_template,
+    jsonify,
+    request,
+    send_file
+)
+
 from tensorflow.keras.models import load_model
-from market_data import get_latest_stock_data
 
+from stock_config import (
+    STOCKS,
+    DEFAULT_STOCK,
+    DATA_DIR,
+    ADVANCED_DATA_DIR,
+    ADVANCED_MODEL_DIR,
+    FEATURE_COLUMNS,
+    LOOKBACK
+)
 
-# ==========================================
-# 1. INITIALIZE FLASK APPLICATION
-# ==========================================
+from feature_engineering import create_features
+
+from market_data import (
+    get_latest_stock_data,
+    get_next_trading_date
+)
+
 
 app = Flask(__name__)
 
-BASE_DIR = Path(__file__).resolve().parent
+prediction_lock = Lock()
 
 
 # ==========================================
-# 2. LOAD TRAINED LSTM MODEL
+# 1. STOCK VALIDATION
 # ==========================================
 
-print("Loading trained LSTM model...")
+def validate_ticker(ticker):
 
-model = load_model(
-    BASE_DIR / "models/lstm_model.keras",
-    compile=False
-)
+    ticker = ticker.upper().strip()
 
+    if ticker not in STOCKS:
+        raise ValueError("Unsupported stock symbol.")
 
-# ==========================================
-# 3. LOAD SAVED SCALER
-# ==========================================
-
-scaler = joblib.load(
-    BASE_DIR / "models/scaler.pkl"
-)
+    return ticker
 
 
 # ==========================================
-# 4. LOAD HISTORICAL STOCK DATA
+# 2. LOAD TRAINED MODEL AND SCALERS
 # ==========================================
 
-historical_data = pd.read_csv(
-    BASE_DIR / "data/processed/AAPL_cleaned.csv"
-)
+@lru_cache(maxsize=10)
+def load_stock_model(ticker):
 
+    ticker = validate_ticker(ticker)
 
-# ==========================================
-# 5. LOAD MODEL PREDICTIONS
-# ==========================================
+    model_dir = ADVANCED_MODEL_DIR / ticker
 
-predictions = pd.read_csv(
-    BASE_DIR / "data/processed/predictions.csv"
-)
+    print("Loading advanced model:", ticker)
 
+    model = load_model(
+        model_dir / "advanced_lstm.keras",
+        compile=False
+    )
 
-# ==========================================
-# 6. LOAD EVALUATION METRICS
-# ==========================================
+    feature_scaler = joblib.load(
+        model_dir / "feature_scaler.pkl"
+    )
 
-with open(
-    BASE_DIR / "data/processed/metrics.json"
-) as file:
+    target_scaler = joblib.load(
+        model_dir / "target_scaler.pkl"
+    )
 
-    metrics = json.load(file)
-
-print("All project files loaded successfully!")
+    return model, feature_scaler, target_scaler
 
 
 # ==========================================
-# 7. HOMEPAGE
+# 3. LOAD HISTORICAL DATA
+# ==========================================
+
+@lru_cache(maxsize=10)
+def load_historical_data(ticker):
+
+    ticker = validate_ticker(ticker)
+
+    file_path = (
+        ADVANCED_DATA_DIR /
+        "historical" /
+        f"{ticker}_historical.csv"
+    )
+
+    data = pd.read_csv(file_path)
+
+    data["Date"] = pd.to_datetime(data["Date"])
+
+    return data.sort_values("Date").reset_index(drop=True)
+
+
+# ==========================================
+# 4. LOAD MODEL METRICS
+# ==========================================
+
+@lru_cache(maxsize=10)
+def load_metrics(ticker):
+
+    ticker = validate_ticker(ticker)
+
+    file_path = (
+        ADVANCED_DATA_DIR /
+        ticker /
+        "metrics.json"
+    )
+
+    with open(file_path, encoding="utf-8") as file:
+
+        return json.load(file)
+
+
+# ==========================================
+# 5. SERIALIZE MARKET DATA
+# ==========================================
+
+def serialize_market_data(data):
+
+    return {
+
+        "dates": pd.to_datetime(
+            data["Date"]
+        ).dt.strftime("%Y-%m-%d").tolist(),
+
+        "prices": data["Close"].tolist(),
+
+        "open": data["Open"].tolist(),
+
+        "high": data["High"].tolist(),
+
+        "low": data["Low"].tolist(),
+
+        "volume": data["Volume"].tolist()
+
+    }
+
+
+# ==========================================
+# 6. ADVANCED LSTM PREDICTION
+# ==========================================
+
+def predict_next_price(ticker, data):
+
+    model, feature_scaler, target_scaler = (
+        load_stock_model(ticker)
+    )
+
+    metrics = load_metrics(ticker)
+
+    features = create_features(data)
+
+    feature_columns = metrics["features"]
+
+    lookback = int(model.input_shape[1])
+
+    if feature_columns != FEATURE_COLUMNS:
+
+        raise ValueError(
+            "Feature configuration does not match "
+            "the trained model."
+        )
+
+    if len(features) < lookback:
+
+        raise ValueError(
+            "Insufficient feature records."
+        )
+
+    recent_features = features[
+        feature_columns
+    ].tail(lookback).to_numpy(dtype=np.float64)
+
+    if not np.isfinite(recent_features).all():
+
+        raise ValueError("Invalid input features.")
+
+    scaled_features = feature_scaler.transform(
+        recent_features
+    )
+
+    model_input = scaled_features.reshape(
+        1,
+        lookback,
+        len(feature_columns)
+    ).astype(np.float32)
+
+    with prediction_lock:
+
+        scaled_prediction = model.predict(
+            model_input,
+            verbose=0
+        )
+
+    predicted_return = float(
+        target_scaler.inverse_transform(
+            scaled_prediction
+        )[0, 0]
+    )
+
+    last_price = float(
+        features["Close"].iloc[-1]
+    )
+
+    predicted_price = last_price * (
+        1 + predicted_return
+    )
+
+    if (
+        not np.isfinite(predicted_price)
+        or predicted_price <= 0
+    ):
+
+        raise ValueError(
+            "Model produced an invalid prediction."
+        )
+
+    last_date = pd.Timestamp(
+        features["Date"].iloc[-1]
+    ).strftime("%Y-%m-%d")
+
+    next_date = get_next_trading_date(
+        ticker,
+        last_date
+    )
+
+    if predicted_return > 0:
+
+        trend = "Bullish"
+
+    elif predicted_return < 0:
+
+        trend = "Bearish"
+
+    else:
+
+        trend = "Neutral"
+
+    warning = None
+
+    if np.any(np.abs(scaled_features) > 5):
+
+        warning = (
+            "Some recent indicators are unusually "
+            "far from their training distribution. "
+            "Forecast reliability may be reduced."
+        )
+
+    return {
+
+        "last_date": last_date,
+
+        "prediction_date": next_date,
+
+        "last_price": round(last_price, 2),
+
+        "predicted_price": round(
+            predicted_price, 2
+        ),
+
+        "predicted_change": round(
+            predicted_return * 100, 4
+        ),
+
+        "trend": trend,
+
+        "records_used": lookback,
+
+        "feature_count": len(feature_columns),
+
+        "model_warning": warning
+
+    }
+
+
+# ==========================================
+# 7. DASHBOARD ROUTE
 # ==========================================
 
 @app.route("/")
-def home():
+def dashboard():
 
     return render_template(
         "index.html",
-        metrics=metrics
+        stocks=STOCKS,
+        default_stock=DEFAULT_STOCK
     )
 
 
 # ==========================================
-# 8. HISTORICAL STOCK DATA API
+# 8. SUPPORTED STOCKS API
+# ==========================================
+
+@app.route("/api/stocks")
+def stocks_api():
+
+    return jsonify(STOCKS)
+
+
+# ==========================================
+# 9. HISTORICAL DATA API
 # ==========================================
 
 @app.route("/api/historical")
-def historical():
+def historical_api():
 
-    return jsonify({
+    try:
 
-        "ticker": "AAPL",
+        ticker = validate_ticker(
+            request.args.get(
+                "ticker", DEFAULT_STOCK
+            )
+        )
 
-        "dates": historical_data["Date"].tolist(),
+        data = load_historical_data(ticker)
 
-        "prices": historical_data["Close"].tolist(),
+        return jsonify({
 
-        "open": historical_data["Open"].tolist(),
+            "success": True,
 
-        "high": historical_data["High"].tolist(),
+            "ticker": ticker,
 
-        "low": historical_data["Low"].tolist(),
+            "company": STOCKS[ticker]["name"],
 
-        "volume": historical_data["Volume"].tolist()
+            "currency": STOCKS[ticker]["currency"],
 
-    })
+            **serialize_market_data(data)
 
+        })
 
-# ==========================================
-# 9. ACTUAL VS PREDICTED DATA API
-# ==========================================
+    except Exception as error:
 
-@app.route("/api/predictions")
-def prediction_data():
+        return jsonify({
 
-    return jsonify({
+            "success": False,
 
-        "dates": predictions["Date"].tolist(),
+            "error": str(error)
 
-        "actual": predictions["Actual"].tolist(),
-
-        "predicted": predictions["Predicted"].tolist(),
-
-        "baseline": predictions["Baseline"].tolist(),
-
-        "errors": predictions["Absolute_Error"].tolist()
-
-    })
+        }), 400
 
 
 # ==========================================
-# 10. MODEL EVALUATION METRICS API
+# 10. MODEL METRICS API
 # ==========================================
 
 @app.route("/api/metrics")
-def model_metrics():
+def metrics_api():
 
-    return jsonify(metrics)
+    try:
+
+        ticker = validate_ticker(
+            request.args.get(
+                "ticker", DEFAULT_STOCK
+            )
+        )
+
+        metrics = load_metrics(ticker).copy()
+
+        if ticker == "AAPL":
+
+            original_file = (
+                DATA_DIR /
+                "processed" /
+                "metrics.json"
+            )
+
+            if original_file.exists():
+
+                with open(
+                    original_file,
+                    encoding="utf-8"
+                ) as file:
+
+                    metrics["original_model"] = (
+                        json.load(file)
+                    )
+
+        return jsonify(metrics)
+
+    except Exception as error:
+
+        return jsonify({
+
+            "success": False,
+
+            "error": str(error)
+
+        }), 400
 
 
 # ==========================================
-# 11. STOCK PRICE PREDICTION API
+# 11. TEST PREDICTIONS API
+# ==========================================
+
+@app.route("/api/predictions")
+def predictions_api():
+
+    try:
+
+        ticker = validate_ticker(
+            request.args.get(
+                "ticker", DEFAULT_STOCK
+            )
+        )
+
+        data = pd.read_csv(
+            ADVANCED_DATA_DIR /
+            ticker /
+            "predictions.csv"
+        )
+
+        return jsonify({
+
+            "success": True,
+
+            "dates": data["Date"].tolist(),
+
+            "actual": data["Actual"].tolist(),
+
+            "predicted": data["Predicted"].tolist(),
+
+            "baseline": data["Baseline"].tolist(),
+
+            "errors": data["Absolute_Error"].tolist()
+
+        })
+
+    except Exception as error:
+
+        return jsonify({
+
+            "success": False,
+
+            "error": str(error)
+
+        }), 400
+
+
+# ==========================================
+# 12. NEXT SESSION PREDICTION API
 # ==========================================
 
 @app.route("/api/predict")
-def predict():
+def prediction_api():
 
     try:
+
+        ticker = validate_ticker(
+            request.args.get(
+                "ticker", DEFAULT_STOCK
+            )
+        )
 
         mode = request.args.get(
             "mode", "historical"
@@ -161,177 +475,76 @@ def predict():
 
         if mode not in ["historical", "latest"]:
 
-            return jsonify({
-                "success": False,
-                "error": "Invalid prediction mode."
-            }), 400
-
-        lookback = int(model.input_shape[1])
+            raise ValueError(
+                "Invalid prediction mode."
+            )
 
         warning = None
 
-        # Select prediction data source
+        latest_data = False
+
+        source = "Saved historical dataset"
+
         if mode == "latest":
 
             try:
 
-                selected_data = get_latest_stock_data(
-                    ticker="AAPL",
-                    lookback=lookback
+                data = get_latest_stock_data(
+                    ticker,
+                    lookback=LOOKBACK
                 )
 
                 source = "Yahoo Finance"
 
-                latest = True
+                latest_data = True
 
             except Exception as error:
 
-                print("Yahoo Finance error:", error)
+                print("Market data error:", error)
 
-                selected_data = historical_data.copy()
-
-                source = "Saved historical dataset"
-
-                latest = False
+                data = load_historical_data(ticker)
 
                 warning = (
-                    "Latest data unavailable. "
+                    "Latest market data unavailable. "
                     "Using saved historical data instead."
                 )
 
         else:
 
-            selected_data = historical_data.copy()
+            data = load_historical_data(ticker)
 
-            source = "Saved historical dataset"
-
-            latest = False
-
-        # Extract last 60 closing prices
-        last_prices = selected_data[
-            ["Close"]
-        ].tail(lookback).values
-
-        if len(last_prices) < lookback:
-
-            raise ValueError(
-                "Insufficient historical stock data."
-            )
-
-        # Normalize prices
-        scaled_prices = scaler.transform(
-            last_prices
+        result = predict_next_price(
+            ticker,
+            data
         )
 
-        # Reshape for LSTM
-        model_input = scaled_prices.reshape(
-            1, lookback, 1
-        )
-
-        # Generate prediction
-        scaled_prediction = model.predict(
-            model_input,
-            verbose=0
-        )
-
-        # Convert prediction back into USD
-        predicted_price = float(
-            scaler.inverse_transform(
-                scaled_prediction
-            )[0, 0]
-        )
-
-        last_price = float(
-            selected_data["Close"].iloc[-1]
-        )
-
-        if not np.isfinite(predicted_price) or predicted_price <= 0:
-            raise ValueError("Model produced an invalid price.")
-
-        last_date = pd.Timestamp(
-            selected_data["Date"].iloc[-1]
-        ).strftime("%Y-%m-%d")
-
-        # Calculate percentage movement
-        change = (
-            (predicted_price - last_price)
-            / last_price
-        ) * 100
-
-        # Check original training price range
-        outside_training_range = bool(
-
-            np.any(
-                last_prices > scaler.data_max_[0]
-            )
-
-            or
-
-            np.any(
-                last_prices < scaler.data_min_[0]
-            )
-
-        )
-
-        model_warning = None
-
-        if outside_training_range:
-
-            model_warning = (
-                "Recent prices exceed the original "
-                "training range. Prediction reliability "
-                "may be reduced."
-            )
-
-        # Identify predicted market trend
-        if change > 0:
-
-            trend = "Bullish"
-
-        elif change < 0:
-
-            trend = "Bearish"
-
-        else:
-
-            trend = "Neutral"
-
-        # Return prediction results
         return jsonify({
 
             "success": True,
 
-            "ticker": "AAPL",
+            "ticker": ticker,
 
-            "company": "Apple Inc.",
+            "company": STOCKS[ticker]["name"],
 
-            "last_date": last_date,
+            "currency": STOCKS[ticker]["currency"],
 
-            "last_price": round(last_price, 2),
-
-            "predicted_price": round(
-                predicted_price, 2
-            ),
-
-            "predicted_change": round(change, 2),
-
-            "trend": trend,
+            "symbol": STOCKS[ticker]["symbol"],
 
             "data_source": source,
 
-            "live": False,
-
-            "latest_data": latest,
-
-            "records_used": lookback,
+            "latest_data": latest_data,
 
             "warning": warning,
 
-            "model_warning": model_warning
+            "market_data": serialize_market_data(data),
+
+            **result
 
         })
 
     except Exception as error:
+
+        print("Prediction error:", error)
 
         return jsonify({
 
@@ -343,45 +556,41 @@ def predict():
 
 
 # ==========================================
-# 12. LATEST MARKET DATA API
+# 13. EVALUATION CHARTS
 # ==========================================
 
-@app.route("/api/latest")
-def latest_market_data():
+@app.route("/api/chart/<ticker>/<chart_name>")
+def evaluation_chart(ticker, chart_name):
 
     try:
 
-        data = get_latest_stock_data("AAPL")
+        ticker = validate_ticker(ticker)
 
-        return jsonify({
+        allowed_charts = {
 
-            "success": True,
+            "training_loss.png",
 
-            "ticker": "AAPL",
+            "actual_vs_predicted.png",
 
-            "dates": [
-                str(date) for date in data["Date"]
-            ],
+            "prediction_error.png",
 
-            "prices": data["Close"].tolist(),
+            "model_comparison.png"
 
-            "open": data["Open"].tolist(),
+        }
 
-            "high": data["High"].tolist(),
+        if chart_name not in allowed_charts:
 
-            "low": data["Low"].tolist(),
+            raise ValueError("Invalid chart name.")
 
-            "volume": data["Volume"].tolist(),
+        return send_file(
 
-            "last_price": round(
-                float(data["Close"].iloc[-1]), 2
-            ),
+            ADVANCED_DATA_DIR /
+            ticker /
+            chart_name,
 
-            "last_date": str(
-                data["Date"].iloc[-1]
-            )
+            mimetype="image/png"
 
-        })
+        )
 
     except Exception as error:
 
@@ -391,22 +600,106 @@ def latest_market_data():
 
             "error": str(error)
 
-        }), 503
+        }), 404
 
 
 # ==========================================
-# 13. START FLASK SERVER
+# 14. ALL MODELS SUMMARY
+# ==========================================
+
+@app.route("/api/summary")
+def summary_api():
+
+    with open(
+
+        ADVANCED_DATA_DIR /
+        "all_models_summary.json",
+
+        encoding="utf-8"
+
+    ) as file:
+
+        return jsonify(json.load(file))
+
+
+# ==========================================
+# 15. DOWNLOAD PREDICTION REPORT
+# ==========================================
+
+@app.route("/api/download/<ticker>")
+def download_report(ticker):
+
+    try:
+
+        ticker = validate_ticker(ticker)
+
+        return send_file(
+
+            ADVANCED_DATA_DIR /
+            ticker /
+            "predictions.csv",
+
+            as_attachment=True,
+
+            download_name=(
+                f"{ticker}_prediction_report.csv"
+            ),
+
+            mimetype="text/csv"
+
+        )
+
+    except Exception as error:
+
+        return jsonify({
+
+            "success": False,
+
+            "error": str(error)
+
+        }), 400
+
+
+@app.route("/api/download-summary")
+def download_summary():
+
+    return send_file(
+
+        ADVANCED_DATA_DIR /
+        "all_models_summary.csv",
+
+        as_attachment=True,
+
+        download_name="StockVision_AI_Model_Summary.csv",
+
+        mimetype="text/csv"
+
+    )
+
+
+# ==========================================
+# 16. START FLASK SERVER
 # ==========================================
 
 if __name__ == "__main__":
 
-    print("\n====================================")
+    print("\n" + "=" * 55)
+
     print("STOCKVISION AI")
-    print("AI STOCK MARKET PREDICTOR")
-    print("====================================")
-    print("Flask server is starting...")
-    print("Open http://127.0.0.1:5000")
-    print("====================================\n")
+
+    print("MULTIPLE STOCK MARKET PREDICTOR")
+
+    print("=" * 55)
+
+    print("Supported stocks:", len(STOCKS))
+
+    print("Model: Advanced Return-Based LSTM")
+
+    print("Technical features:", len(FEATURE_COLUMNS))
+
+    print("Lookback:", LOOKBACK)
+
+    print("\nOpen http://127.0.0.1:5000")
 
     app.run(
 
@@ -414,6 +707,8 @@ if __name__ == "__main__":
 
         port=5000,
 
-        debug=False
+        debug=False,
+
+        threaded=True
 
     )

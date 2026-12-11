@@ -1,0 +1,511 @@
+{
+    "total": 126,
+    "passed": 126,
+    "failed": 0,
+    "results": [
+        {
+            "test": "Dashboard route",
+            "status": "PASS"
+        },
+        {
+            "test": "All ten supported stocks",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "AAPL downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "MSFT downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "GOOGL downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "AMZN downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "NVDA downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "TSLA downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "RELIANCE.NS downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "TCS.NS downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "INFY.NS downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS historical API",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS evaluation metrics",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS test predictions",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS historical forecasting",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS correct currency",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS model input configuration",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS forecast date validation",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS training_loss.png",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS actual_vs_predicted.png",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS prediction_error.png",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS model_comparison.png",
+            "status": "PASS"
+        },
+        {
+            "test": "HDFCBANK.NS downloadable CSV report",
+            "status": "PASS"
+        },
+        {
+            "test": "All models summary API",
+            "status": "PASS"
+        },
+        {
+            "test": "Combined summary CSV download",
+            "status": "PASS"
+        },
+        {
+            "test": "Invalid ticker rejection",
+            "status": "PASS"
+        },
+        {
+            "test": "Automatic historical data fallback",
+            "status": "PASS"
+        }
+    ]
+}

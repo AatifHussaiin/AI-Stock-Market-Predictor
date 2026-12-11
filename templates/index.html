@@ -14,611 +14,664 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
-    <!-- Offline Plotly Library -->
     <script src="{{ url_for('static', filename='plotly.min.js') }}"></script>
 
 </head>
 
 <body>
 
-<!-- SIDEBAR -->
+    <aside class="sidebar">
 
-<aside>
+        <div class="brand">
 
-    <div class="brand">StockVision AI</div>
+            <div class="brand-icon">SV</div>
 
-    <small>Intelligent Market Analytics</small>
-
-    <nav>
-
-        <a href="#dashboard">Overview</a>
-
-        <a href="#historical">Market Analysis</a>
-
-        <a href="#forecast">AI Prediction</a>
-
-        <a href="#performance">Model Performance</a>
-
-        <a href="#about">About Project</a>
-
-    </nav>
-
-    <div class="notice">
-
-        LSTM Deep Learning Model<br>
-
-        Academic Research Project
-
-    </div>
-
-</aside>
-
-
-<!-- MAIN DASHBOARD -->
-
-<main>
-
-    <header id="dashboard">
-
-        <div>
-
-            <h1>Market Overview</h1>
-
-            <small>AI Stock Market Prediction System</small>
-
-        </div>
-
-        <div class="status">
-
-            ● Model Ready
-
-        </div>
-
-    </header>
-
-
-    <!-- STOCK OVERVIEW -->
-
-    <section>
-
-        <h2>Apple Inc. (NASDAQ: AAPL)</h2>
-
-        <p class="muted" id="overview-date">
-
-            Historical dataset ending {{ metrics.last_date }}
-            · USD
-
-        </p>
-
-        <div class="cards">
-
-            <div class="card">
-
-                <small>Last Available Price</small>
-
-                <div class="value" id="last-price">
-
-                    ${{ "%.2f"|format(metrics.last_closing_price) }}
-
-                </div>
-
-                <small id="price-date">
-
-                    Closing price on {{ metrics.last_date }}
-
-                </small>
-
-            </div>
-
-
-            <div class="card">
-
-                <small>AI Predicted Price</small>
-
-                <div class="value blue" id="predicted-price">
-
-                    ${{ "%.2f"|format(metrics.next_predicted_price) }}
-
-                </div>
-
-                <small>Next trading day estimate</small>
-
-            </div>
-
-
-            <div class="card">
-
-                <small>Predicted Change</small>
-
-                <div id="predicted-change"
-                     class="value {{ 'positive' if metrics.predicted_change >= 0 else 'negative' }}">
-
-                    {{ "%+.2f"|format(metrics.predicted_change) }}%
-
-                </div>
-
-                <small>Estimated price movement</small>
-
-            </div>
-
-
-            <div class="card">
-
-                <small>Training Dataset Records</small>
-
-                <div class="value">
-
-                    {{ metrics.total_records }}
-
-                </div>
-
-                <small>Original historical observations</small>
-
+            <div>
+                <h2>StockVision<span> AI</span></h2>
+                <small>Intelligent Market Analytics</small>
             </div>
 
         </div>
 
-    </section>
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+
+            <a href="#overview">◈ Overview</a>
+
+            <a href="#market">▥ Market Analysis</a>
+
+            <a href="#forecast">✦ AI Forecast</a>
+
+            <a href="#performance">◎ Model Performance</a>
+
+            <a href="#comparison">▤ Stock Comparison</a>
+
+            <a href="#about">ⓘ About Project</a>
+
+        </nav>
+
+        <div class="sidebar-info">
+
+            <span class="status-dot"></span>
+            Local AI System
+
+            <p>10 trained models</p>
+
+            <p>12 technical features</p>
+
+            <p>NASDAQ & NSE</p>
+
+        </div>
+
+        <div class="sidebar-footer">
+            Academic Research Project<br>
+            Department of CSE
+        </div>
+
+    </aside>
+
+    <main>
+
+        <header class="topbar">
+
+            <div>
+
+                <div class="eyebrow">
+                    AI-POWERED FINANCIAL ANALYTICS
+                </div>
+
+                <h1>Market Intelligence Dashboard</h1>
+
+                <p class="muted">
+                    Deep learning-based stock price forecasting
+                </p>
+
+            </div>
+
+            <div class="system-badge">
+                <span class="status-dot"></span>
+                AI Engine Ready
+            </div>
+
+        </header>
 
 
-    <!-- HISTORICAL MARKET ANALYSIS -->
+        <section id="overview">
 
-    <section id="historical">
-
-        <div class="panel">
-
-            <div class="toolbar">
-
-                <h2>Historical Market Analysis</h2>
+            <div class="panel stock-selector">
 
                 <div>
 
-                    <select id="period">
+                    <label for="stock-select">
+                        SELECT COMPANY
+                    </label>
 
-                        <option value="30">
-                            Last 30 Sessions
-                        </option>
+                    <select id="stock-select">
 
-                        <option value="90">
-                            Last 90 Sessions
-                        </option>
+                        <optgroup label="US Market — NASDAQ">
 
-                        <option value="252">
-                            1 Trading Year
-                        </option>
+                            {% for ticker, stock in stocks.items() %}
 
-                        <option value="all" selected>
-                            All Data
-                        </option>
+                            {% if stock.exchange == "NASDAQ" %}
 
-                    </select>
+                            <option value="{{ ticker }}"
+                                {% if ticker == default_stock %}selected{% endif %}>
 
+                                {{ stock.name }} ({{ ticker }})
 
-                    <select id="chart-type">
+                            </option>
 
-                        <option value="line">
-                            Line Chart
-                        </option>
+                            {% endif %}
 
-                        <option value="candle">
-                            Candlestick
-                        </option>
+                            {% endfor %}
+
+                        </optgroup>
+
+                        <optgroup label="Indian Market — NSE">
+
+                            {% for ticker, stock in stocks.items() %}
+
+                            {% if stock.exchange == "NSE" %}
+
+                            <option value="{{ ticker }}">
+                                {{ stock.name }} ({{ ticker }})
+                            </option>
+
+                            {% endif %}
+
+                            {% endfor %}
+
+                        </optgroup>
 
                     </select>
 
                 </div>
 
-            </div>
+                <div class="company-info">
 
-            <p class="muted">
+                    <h2 id="company-name">Loading...</h2>
 
-                Original research dataset through
-                {{ metrics.last_date }}
-
-            </p>
-
-            <div id="historical-chart" class="chart">
-
-                <img src="{{ url_for('static',
-                     filename='images/historical_prices.png') }}"
-                     alt="Historical stock prices">
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- AI PREDICTION SECTION -->
-
-    <section id="forecast">
-
-        <div class="panel">
-
-            <h2>AI Stock Price Forecast</h2>
-
-            <p class="muted">
-
-                Generate a prediction using the previous
-                {{ metrics.lookback }} completed trading sessions.
-
-            </p>
-
-            <div class="toolbar">
-
-                <select id="prediction-mode">
-
-                    <option value="historical">
-
-                        Historical Data (Offline)
-
-                    </option>
-
-                    <option value="latest">
-
-                        Latest Market Data (Online)
-
-                    </option>
-
-                </select>
-
-                <button class="primary"
-                        id="predict-button"
-                        onclick="predictStock()">
-
-                    Generate AI Prediction
-
-                </button>
-
-            </div>
-
-            <h2 id="forecast-result" class="blue"></h2>
-
-            <p id="forecast-detail" class="muted"></p>
-
-            <p id="data-source" class="muted"></p>
-
-            <p id="prediction-warning"
-               style="color: #fbbf24;"></p>
-
-            <div class="notice">
-
-                Historical mode uses the saved dataset ending
-                {{ metrics.last_date }}.
-
-                Latest mode downloads recent completed trading
-                sessions from Yahoo Finance.
-
-                Predictions are experimental estimates and are
-                not investment recommendations or real-time quotes.
-
-            </div>
-
-        </div>
-
-
-        <!-- ACTUAL VS PREDICTED CHART -->
-
-        <div class="panel">
-
-            <h2>Actual vs Predicted Prices</h2>
-
-            <p class="muted">
-
-                Evaluation results from the original test dataset.
-
-            </p>
-
-            <div id="prediction-chart" class="chart">
-
-                <img src="{{ url_for('static',
-                     filename='images/actual_vs_predicted.png') }}"
-                     alt="Actual versus predicted prices">
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- MODEL PERFORMANCE -->
-
-    <section id="performance">
-
-        <h2>Model Performance</h2>
-
-        <p class="muted">
-
-            Evaluated on {{ metrics.testing_records }}
-            historical testing observations.
-
-        </p>
-
-        <div class="cards">
-
-            <div class="card">
-
-                <small>Mean Absolute Error</small>
-
-                <div class="value">
-
-                    ${{ "%.2f"|format(metrics.mae) }}
+                    <p id="company-meta" class="muted">—</p>
 
                 </div>
 
-                <small>MAE</small>
-
             </div>
 
+            <div class="cards">
 
-            <div class="card">
+                <div class="metric-card">
 
-                <small>Root Mean Squared Error</small>
+                    <span>Reference Closing Price</span>
 
-                <div class="value">
+                    <h2 id="last-price">—</h2>
 
-                    ${{ "%.2f"|format(metrics.rmse) }}
+                    <small id="price-date">—</small>
 
                 </div>
 
-                <small>RMSE</small>
+                <div class="metric-card">
 
-            </div>
+                    <span>AI Predicted Price</span>
 
+                    <h2 id="predicted-price" class="blue">—</h2>
 
-            <div class="card">
-
-                <small>Percentage Error</small>
-
-                <div class="value">
-
-                    {{ "%.2f"|format(metrics.mape) }}%
+                    <small id="prediction-date">—</small>
 
                 </div>
 
-                <small>MAPE</small>
+                <div class="metric-card">
 
-            </div>
+                    <span>Expected Price Change</span>
 
+                    <h2 id="predicted-change">—</h2>
 
-            <div class="card">
-
-                <small>R² Score</small>
-
-                <div class="value">
-
-                    {{ "%.4f"|format(metrics.r2) }}
+                    <small id="trend">—</small>
 
                 </div>
 
-                <small>Coefficient of determination</small>
+                <div class="metric-card">
+
+                    <span>Model Architecture</span>
+
+                    <h2> LSTM </h2>
+
+                    <small>60 sessions · 12 features</small>
+
+                </div>
 
             </div>
 
-        </div>
+        </section>
 
 
-        <!-- TRAINING AND ERROR GRAPHS -->
+        <section id="market">
 
-        <div class="two-columns">
-
-            <div class="panel">
-
-                <h3>Training and Validation Loss</h3>
-
-                <img src="{{ url_for('static',
-                     filename='images/training_loss.png') }}"
-                     alt="Training loss">
-
-            </div>
-
-
-            <div class="panel">
-
-                <h3>Prediction Error Analysis</h3>
-
-                <img src="{{ url_for('static',
-                     filename='images/prediction_error.png') }}"
-                     alt="Prediction errors">
-
-            </div>
-
-        </div>
-
-
-        <!-- MODEL COMPARISON -->
-
-        <div class="panel">
-
-            <h2>LSTM vs Baseline Comparison</h2>
-
-            <table>
-
-                <thead>
-
-                    <tr>
-
-                        <th>Metric</th>
-
-                        <th>LSTM Model</th>
-
-                        <th>Baseline Model</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <tr>
-
-                        <td>MAE</td>
-
-                        <td>
-                            ${{ "%.2f"|format(metrics.mae) }}
-                        </td>
-
-                        <td>
-                            ${{ "%.2f"|format(metrics.baseline_mae) }}
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>RMSE</td>
-
-                        <td>
-                            ${{ "%.2f"|format(metrics.rmse) }}
-                        </td>
-
-                        <td>
-                            ${{ "%.2f"|format(metrics.baseline_rmse) }}
-                        </td>
-
-                    </tr>
-
-
-                    <tr>
-
-                        <td>MAPE</td>
-
-                        <td>
-                            {{ "%.2f"|format(metrics.mape) }}%
-                        </td>
-
-                        <td>
-                            {{ "%.2f"|format(metrics.baseline_mape) }}%
-                        </td>
-
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-            <div class="notice">
-
-                {% if metrics.mae > metrics.baseline_mae %}
-
-                The persistence baseline currently produces
-                lower MAE than the LSTM model. Further model
-                optimization is required.
-
-                {% else %}
-
-                The LSTM model produces lower MAE than the
-                persistence baseline on this test dataset.
-
-                {% endif %}
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- ABOUT PROJECT -->
-
-    <section id="about">
-
-        <div class="panel">
-
-            <h2>About Our Project</h2>
-
-            <h3>AI Stock Market Predictor</h3>
-
-            <p>
-
-                A deep learning-based stock price forecasting
-                system that uses historical financial data
-                and Long Short-Term Memory neural networks
-                to estimate future closing prices.
-
-            </p>
-
-            <p>
-
-                The system supports historical stock analysis,
-                latest available market data collection,
-                interactive financial charts, stock price
-                forecasting and model performance evaluation.
-
-            </p>
-
-            <div class="two-columns">
+            <div class="section-heading">
 
                 <div>
 
-                    <h3>Developed By</h3>
+                    <h2>Market Analysis</h2>
 
-                    <p>
-
-                        Snehil Chandra<br>
-
-                        Nandini Mishra<br>
-
-                        Aditya Singh Thakur<br>
-
-                        Sheikh Aatif Hussain
-
+                    <p class="muted">
+                        Historical adjusted stock prices
                     </p>
 
                 </div>
 
+            </div>
+
+            <div class="panel">
+
+                <div class="toolbar">
+
+                    <h3>Price Movement</h3>
+
+                    <div class="controls">
+
+                        <select id="period">
+
+                            <option value="30">1 Month</option>
+
+                            <option value="90">3 Months</option>
+
+                            <option value="252" selected>1 Year</option>
+
+                            <option value="all">All Records</option>
+
+                        </select>
+
+                        <select id="chart-type">
+
+                            <option value="line">Line Chart</option>
+
+                            <option value="candle">Candlestick</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div id="historical-chart" class="chart"></div>
+
+                <p id="market-source" class="muted"></p>
+
+            </div>
+
+        </section>
+
+
+        <section id="forecast">
+
+            <div class="section-heading">
+
+                <h2>AI Price Forecast</h2>
+
+                <p class="muted">
+                    Next trading session prediction
+                </p>
+
+            </div>
+
+            <div class="panel forecast-panel">
 
                 <div>
+
+                    <label for="prediction-mode">
+                        DATA SOURCE
+                    </label>
+
+                    <select id="prediction-mode">
+
+                        <option value="historical">
+                            Saved Historical Data (Offline)
+                        </option>
+
+                        <option value="latest">
+                            Latest Market Data (Online)
+                        </option>
+
+                    </select>
+
+                    <button id="predict-button"
+                            class="primary-button">
+
+                        ✦ Generate AI Prediction
+
+                    </button>
+
+                    <p class="muted">
+                        Latest mode uses completed daily trading sessions.
+                    </p>
+
+                </div>
+
+                <div class="forecast-result">
+
+                    <span>FORECASTED ADJUSTED CLOSE</span>
+
+                    <h2 id="forecast-price">—</h2>
+
+                    <p id="forecast-detail">Select a company.</p>
+
+                    <small id="data-source"></small>
+
+                </div>
+
+                <div id="prediction-warning"
+                     class="warning"
+                     hidden>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>Actual vs Predicted Prices</h3>
+
+                <p class="muted">
+                    Out-of-sample historical test results
+                </p>
+
+                <div id="prediction-chart" class="chart"></div>
+
+            </div>
+
+        </section>
+
+
+        <section id="performance">
+
+            <div class="section-heading">
+
+                <h2>Model Performance</h2>
+
+                <p id="test-period" class="muted">—</p>
+
+            </div>
+
+            <div class="cards performance-cards">
+
+                <div class="metric-card">
+
+                    <span>Mean Absolute Error</span>
+
+                    <h2 id="mae">—</h2>
+
+                    <small>MAE</small>
+
+                </div>
+
+                <div class="metric-card">
+
+                    <span>Root Mean Square Error</span>
+
+                    <h2 id="rmse">—</h2>
+
+                    <small>RMSE</small>
+
+                </div>
+
+                <div class="metric-card">
+
+                    <span>Percentage Error</span>
+
+                    <h2 id="mape">—</h2>
+
+                    <small>MAPE</small>
+
+                </div>
+
+                <div class="metric-card">
+
+                    <span>R² Score</span>
+
+                    <h2 id="r2">—</h2>
+
+                    <small>Coefficient of determination</small>
+
+                </div>
+
+                <div class="metric-card">
+
+                    <span>Directional Accuracy</span>
+
+                    <h2 id="directional-accuracy">—</h2>
+
+                    <small>Correct movement direction</small>
+
+                </div>
+
+            </div>
+
+            <div class="two-columns">
+
+                <div class="panel">
+
+                    <h3>Training & Validation Loss</h3>
+
+                    <img id="training-image"
+                         class="evaluation-image"
+                         alt="Training loss graph">
+
+                </div>
+
+                <div class="panel">
+
+                    <h3>Prediction Error Analysis</h3>
+
+                    <img id="error-image"
+                         class="evaluation-image"
+                         alt="Prediction error graph">
+
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="toolbar">
+
+                    <h3>Baseline Model Comparison</h3>
+
+                    <a id="download-report"
+                       class="secondary-button">
+
+                        ↓ Download CSV
+
+                    </a>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Metric</th>
+
+                                <th>Advanced LSTM</th>
+
+                                <th>Persistence Baseline</th>
+
+                                <th>Original LSTM (Apple)</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="comparison-body"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="baseline-message"
+                   class="research-note">
+                </p>
+
+                <img id="comparison-image"
+                     class="evaluation-image"
+                     alt="Model comparison graph">
+
+            </div>
+
+        </section>
+
+
+        <section id="comparison">
+
+            <div class="section-heading">
+
+                <h2>All Stock Models</h2>
+
+                <p class="muted">
+                    Comparative evaluation across ten companies
+                </p>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="toolbar">
+
+                    <h3>Performance Summary</h3>
+
+                    <a href="/api/download-summary"
+                       class="secondary-button">
+
+                        ↓ Download Summary
+
+                    </a>
+
+                </div>
+
+                <div id="summary-chart" class="chart"></div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Stock</th>
+
+                                <th>Currency</th>
+
+                                <th>MAE</th>
+
+                                <th>MAPE</th>
+
+                                <th>R²</th>
+
+                                <th>Direction</th>
+
+                                <th>Beats Baseline</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="summary-body"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section id="about">
+
+            <div class="section-heading">
+
+                <h2>About Our Project</h2>
+
+            </div>
+
+            <div class="two-columns">
+
+                <div class="panel">
+
+                    <div class="eyebrow">CAPSTONE PROJECT</div>
+
+                    <h2>AI Stock Market Predictor</h2>
+
+                    <p class="muted">
+
+                        A multivariate deep learning system
+                        for next-session stock price forecasting
+                        using historical market data and
+                        technical indicators.
+
+                    </p>
+
+                    <h3>Project Team</h3>
+
+                    <p>Sheikh Aatif Hussain</p>
+
+                    <p>Aditya Singh Thakur</p>
+
+                    <p>Snehil Chandra</p>
+
+                    <p>Nandini Mishra</p>
 
                     <h3>Project Guide</h3>
 
                     <p>Prof. Neha Taori</p>
 
-                    <h3>Institution</h3>
+                    <p class="muted">
 
-                    <p>
+                        Department of Computer Science & Engineering<br>
 
-                        Shri Shankaracharya Technical Campus,
-                        Bhilai<br>
-
-                        Department of Computer Science
-                        and Engineering
+                        Shri Shankaracharya Technical Campus, Bhilai
 
                     </p>
 
                 </div>
 
+                <div class="panel">
+
+                    <h3>Technology Stack</h3>
+
+                    <div class="tags">
+
+                        <span>Python</span>
+
+                        <span>TensorFlow</span>
+
+                        <span>Keras</span>
+
+                        <span>Flask</span>
+
+                        <span>Scikit-learn</span>
+
+                        <span>Pandas</span>
+
+                        <span>NumPy</span>
+
+                        <span>Yahoo Finance</span>
+
+                        <span>Plotly</span>
+
+                        <span>HTML / CSS / JS</span>
+
+                    </div>
+
+                    <h3>Prediction Pipeline</h3>
+
+                    <div class="pipeline">
+
+                        <div>Historical Market Data</div>
+
+                        <span>↓</span>
+
+                        <div>Technical Feature Engineering</div>
+
+                        <span>↓</span>
+
+                        <div>Feature Standardization</div>
+
+                        <span>↓</span>
+
+                        <div>Multivariate LSTM Model</div>
+
+                        <span>↓</span>
+
+                        <div>Next-Session Price Forecast</div>
+
+                    </div>
+
+                </div>
+
             </div>
 
-            <h3>Technologies Used</h3>
+        </section>
 
-            <p class="muted">
+        <footer>
 
-                Python · TensorFlow · Keras · LSTM · Flask ·
-                Pandas · NumPy · Scikit-learn · Yahoo Finance ·
-                Plotly · HTML · CSS · JavaScript
+            StockVision AI · Academic Research Project
+
+            <p>
+
+                Experimental forecasts are not guaranteed
+                and should not be used as investment advice.
 
             </p>
 
-        </div>
+        </footer>
 
-    </section>
+    </main>
 
-    <p class="muted">
-
-        StockVision AI — Academic and Educational Use Only
-
-    </p>
-
-</main>
-
-
-<!-- JAVASCRIPT -->
-
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>
 
