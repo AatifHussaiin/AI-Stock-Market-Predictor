@@ -9,669 +9,1898 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>StockVision AI | Stock Market Predictor</title>
+    <meta name="theme-color" content="#09090f">
+
+    <title>StockVision AI — Market Intelligence</title>
+
+    <link rel="icon"
+          type="image/svg+xml"
+          href="{{ url_for('static', filename='logo.svg') }}">
+
+    
+
+    
+
+    
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
-    <script src="{{ url_for('static', filename='plotly.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='plotly.min.js') }}">
+    </script>
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='fonts.css') }}">
 </head>
 
 <body>
 
-    <aside class="sidebar">
+    <!-- ==========================================
+         SVG ICON LIBRARY
+    =========================================== -->
 
-        <div class="brand">
+    <svg xmlns="http://www.w3.org/2000/svg"
+         style="display:none">
 
-            <div class="brand-icon">SV</div>
+        <symbol id="icon-dashboard" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+        </symbol>
 
-            <div>
-                <h2>StockVision<span> AI</span></h2>
-                <small>Intelligent Market Analytics</small>
-            </div>
+        <symbol id="icon-chart" viewBox="0 0 24 24">
+            <path d="M3 3v18h18"/>
+            <path d="m7 14 4-4 4 3 6-7"/>
+        </symbol>
 
-        </div>
+        <symbol id="icon-sparkles" viewBox="0 0 24 24">
+            <path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>
+            <path d="M19 2v4M17 4h4"/>
+        </symbol>
 
-        <div class="nav-label">WORKSPACE</div>
+        <symbol id="icon-bars" viewBox="0 0 24 24">
+            <path d="M4 20V13M9 20V8M14 20V4M19 20V10"/>
+        </symbol>
 
-        <nav>
+        <symbol id="icon-layers" viewBox="0 0 24 24">
+            <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+            <path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>
+        </symbol>
 
-            <a href="#overview">◈ Overview</a>
+        <symbol id="icon-info" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v6M12 7h.01"/>
+        </symbol>
 
-            <a href="#market">▥ Market Analysis</a>
+        <symbol id="icon-search" viewBox="0 0 24 24">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="m16 16 5 5"/>
+        </symbol>
 
-            <a href="#forecast">✦ AI Forecast</a>
+        <symbol id="icon-chevron" viewBox="0 0 24 24">
+            <path d="m6 9 6 6 6-6"/>
+        </symbol>
 
-            <a href="#performance">◎ Model Performance</a>
+        <symbol id="icon-check" viewBox="0 0 24 24">
+            <path d="m5 12 4 4L19 6"/>
+        </symbol>
 
-            <a href="#comparison">▤ Stock Comparison</a>
+        <symbol id="icon-arrow-up" viewBox="0 0 24 24">
+            <path d="M7 17 17 7M7 7h10v10"/>
+        </symbol>
 
-            <a href="#about">ⓘ About Project</a>
+        <symbol id="icon-wallet" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="15" rx="3"/>
+            <path d="M21 10h-6v5h6M16 12.5h.01"/>
+        </symbol>
 
-        </nav>
+        <symbol id="icon-cpu" viewBox="0 0 24 24">
+            <rect x="6" y="6" width="12" height="12" rx="2"/>
+            <rect x="9" y="9" width="6" height="6" rx="1"/>
+            <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>
+        </symbol>
 
-        <div class="sidebar-info">
+        <symbol id="icon-download" viewBox="0 0 24 24">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>
+        </symbol>
 
-            <span class="status-dot"></span>
-            Local AI System
+        <symbol id="icon-sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>
+        </symbol>
 
-            <p>10 trained models</p>
+        <symbol id="icon-fullscreen" viewBox="0 0 24 24">
+            <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>
+        </symbol>
 
-            <p>12 technical features</p>
+        <symbol id="icon-sidebar" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M9 4v16"/>
+        </symbol>
 
-            <p>NASDAQ & NSE</p>
+        <symbol id="icon-clock" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        </symbol>
 
-        </div>
+        <symbol id="icon-globe" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <ellipse cx="12" cy="12" rx="4" ry="9"/>
+            <path d="M3 12h18"/>
+        </symbol>
 
-        <div class="sidebar-footer">
-            Academic Research Project<br>
-            Department of CSE
-        </div>
+        <symbol id="icon-zap" viewBox="0 0 24 24">
+            <path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/>
+        </symbol>
 
-    </aside>
+        <symbol id="icon-close" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18"/>
+        </symbol>
 
-    <main>
+        <symbol id="icon-candle" viewBox="0 0 24 24">
+            <path d="M6 3v4M6 15v6M12 3v8M12 17v4M18 3v3M18 12v9"/>
+            <rect x="4" y="7" width="4" height="8" rx="1"/>
+            <rect x="10" y="11" width="4" height="6" rx="1"/>
+            <rect x="16" y="6" width="4" height="6" rx="1"/>
+        </symbol>
 
-        <header class="topbar">
+    </svg>
 
-            <div>
 
-                <div class="eyebrow">
-                    AI-POWERED FINANCIAL ANALYTICS
+    <!-- ==========================================
+         APPLICATION SHELL
+    =========================================== -->
+
+    <div class="app-shell">
+
+
+        <!-- ======================================
+             SIDEBAR
+        ======================================= -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <div class="brand">
+
+                <img class="brand-icon"
+                     src="{{ url_for('static', filename='logo.svg') }}"
+                     alt="StockVision AI">
+
+                <div class="brand-text">
+
+                    <h2>StockVision<span>AI</span></h2>
+
+                    <small>Market intelligence</small>
+
                 </div>
 
-                <h1>Market Intelligence Dashboard</h1>
-
-                <p class="muted">
-                    Deep learning-based stock price forecasting
-                </p>
-
             </div>
 
-            <div class="system-badge">
-                <span class="status-dot"></span>
-                AI Engine Ready
-            </div>
 
-        </header>
+            <div class="workspace-label">
 
-
-        <section id="overview">
-
-            <div class="panel stock-selector">
+                <span class="workspace-avatar">S</span>
 
                 <div>
 
-                    <label for="stock-select">
-                        SELECT COMPANY
-                    </label>
+                    <strong>Personal workspace</strong>
 
-                    <select id="stock-select">
-
-                        <optgroup label="US Market — NASDAQ">
-
-                            {% for ticker, stock in stocks.items() %}
-
-                            {% if stock.exchange == "NASDAQ" %}
-
-                            <option value="{{ ticker }}"
-                                {% if ticker == default_stock %}selected{% endif %}>
-
-                                {{ stock.name }} ({{ ticker }})
-
-                            </option>
-
-                            {% endif %}
-
-                            {% endfor %}
-
-                        </optgroup>
-
-                        <optgroup label="Indian Market — NSE">
-
-                            {% for ticker, stock in stocks.items() %}
-
-                            {% if stock.exchange == "NSE" %}
-
-                            <option value="{{ ticker }}">
-                                {{ stock.name }} ({{ ticker }})
-                            </option>
-
-                            {% endif %}
-
-                            {% endfor %}
-
-                        </optgroup>
-
-                    </select>
+                    <small>Research terminal</small>
 
                 </div>
 
-                <div class="company-info">
-
-                    <h2 id="company-name">Loading...</h2>
-
-                    <p id="company-meta" class="muted">—</p>
-
-                </div>
+                <svg class="icon">
+                    <use href="#icon-chevron"/>
+                </svg>
 
             </div>
 
-            <div class="cards">
 
-                <div class="metric-card">
+            <div class="nav-label">WORKSPACE</div>
 
-                    <span>Reference Closing Price</span>
+            <nav class="navigation">
 
-                    <h2 id="last-price">—</h2>
+                <a href="#overview"
+                   class="nav-link active"
+                   data-view="overview"
+                   aria-current="page">
 
-                    <small id="price-date">—</small>
+                    <svg class="icon">
+                        <use href="#icon-dashboard"/>
+                    </svg>
 
+                    <span>Overview</span>
+
+                </a>
+
+                <a href="#market"
+                   class="nav-link"
+                   data-view="market">
+
+                    <svg class="icon">
+                        <use href="#icon-chart"/>
+                    </svg>
+
+                    <span>Market Analysis</span>
+
+                </a>
+
+                <a href="#forecast"
+                   class="nav-link"
+                   data-view="forecast">
+
+                    <svg class="icon">
+                        <use href="#icon-sparkles"/>
+                    </svg>
+
+                    <span>AI Forecast</span>
+
+                    <span class="nav-tag">AI</span>
+
+                </a>
+
+
+                <div class="nav-label secondary-label">
+                    ANALYTICS
                 </div>
 
-                <div class="metric-card">
 
-                    <span>AI Predicted Price</span>
+                <a href="#performance"
+                   class="nav-link"
+                   data-view="performance">
 
-                    <h2 id="predicted-price" class="blue">—</h2>
+                    <svg class="icon">
+                        <use href="#icon-bars"/>
+                    </svg>
 
-                    <small id="prediction-date">—</small>
+                    <span>Model Performance</span>
 
-                </div>
+                </a>
 
-                <div class="metric-card">
+                <a href="#comparison"
+                   class="nav-link"
+                   data-view="comparison">
 
-                    <span>Expected Price Change</span>
+                    <svg class="icon">
+                        <use href="#icon-layers"/>
+                    </svg>
 
-                    <h2 id="predicted-change">—</h2>
+                    <span>Stock Comparison</span>
 
-                    <small id="trend">—</small>
+                </a>
 
-                </div>
+                <a href="#about"
+                   class="nav-link"
+                   data-view="about">
 
-                <div class="metric-card">
+                    <svg class="icon">
+                        <use href="#icon-info"/>
+                    </svg>
 
-                    <span>Model Architecture</span>
+                    <span>About Platform</span>
 
-                    <h2> LSTM </h2>
+                </a>
 
-                    <small>60 sessions · 12 features</small>
-
-                </div>
-
-            </div>
-
-        </section>
+            </nav>
 
 
-        <section id="market">
+            <div class="sidebar-bottom">
 
-            <div class="section-heading">
+                <div class="engine-card">
 
-                <div>
+                    <div class="engine-heading">
 
-                    <h2>Market Analysis</h2>
+                        <div class="engine-icon">
 
-                    <p class="muted">
-                        Historical adjusted stock prices
-                    </p>
+                            <svg class="icon">
+                                <use href="#icon-cpu"/>
+                            </svg>
 
-                </div>
+                        </div>
 
-            </div>
+                        <div>
 
-            <div class="panel">
+                            <strong>AI Engine</strong>
 
-                <div class="toolbar">
+                            <small>
+                                Local inference
+                            </small>
 
-                    <h3>Price Movement</h3>
+                        </div>
 
-                    <div class="controls">
+                        <span class="status-dot"></span>
 
-                        <select id="period">
+                    </div>
 
-                            <option value="30">1 Month</option>
+                    <div class="engine-stats">
 
-                            <option value="90">3 Months</option>
+                        <div>
+                            <span>Trained models</span>
+                            <strong>10</strong>
+                        </div>
 
-                            <option value="252" selected>1 Year</option>
+                        <div>
+                            <span>Input features</span>
+                            <strong>12</strong>
+                        </div>
 
-                            <option value="all">All Records</option>
-
-                        </select>
-
-                        <select id="chart-type">
-
-                            <option value="line">Line Chart</option>
-
-                            <option value="candle">Candlestick</option>
-
-                        </select>
+                        <div>
+                            <span>Lookback</span>
+                            <strong>60D</strong>
+                        </div>
 
                     </div>
 
                 </div>
 
-                <div id="historical-chart" class="chart"></div>
 
-                <p id="market-source" class="muted"></p>
+                <div class="sidebar-footer">
 
-            </div>
+                    <span>StockVision AI</span>
 
-        </section>
+                    <span class="version-tag">v2.0</span>
 
-
-        <section id="forecast">
-
-            <div class="section-heading">
-
-                <h2>AI Price Forecast</h2>
-
-                <p class="muted">
-                    Next trading session prediction
-                </p>
+                </div>
 
             </div>
 
-            <div class="panel forecast-panel">
+        </aside>
 
-                <div>
 
-                    <label for="prediction-mode">
-                        DATA SOURCE
-                    </label>
+        <!-- ======================================
+             MAIN APPLICATION
+        ======================================= -->
 
-                    <select id="prediction-mode">
+        <main class="main-content" id="main-content">
 
-                        <option value="historical">
-                            Saved Historical Data (Offline)
-                        </option>
 
-                        <option value="latest">
-                            Latest Market Data (Online)
-                        </option>
+            <!-- TOP NAVIGATION -->
 
-                    </select>
+            <header class="topbar">
 
-                    <button id="predict-button"
-                            class="primary-button">
+                <div class="topbar-left">
 
-                        ✦ Generate AI Prediction
+                    <button type="button"
+                            class="icon-button"
+                            id="sidebar-toggle"
+                            aria-label="Toggle sidebar">
+
+                        <svg class="icon">
+                            <use href="#icon-sidebar"/>
+                        </svg>
 
                     </button>
 
-                    <p class="muted">
-                        Latest mode uses completed daily trading sessions.
+                    <div class="breadcrumb">
+
+                        <span>Workspace</span>
+
+                        <span class="breadcrumb-separator">
+                            /
+                        </span>
+
+                        <strong id="breadcrumb-current">
+                            Overview
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="topbar-right">
+
+                    <button type="button"
+                            class="global-search"
+                            id="global-search">
+
+                        <svg class="icon">
+                            <use href="#icon-search"/>
+                        </svg>
+
+                        <span>Search assets...</span>
+
+                        <kbd>Ctrl K</kbd>
+
+                    </button>
+
+                    <span class="system-badge">
+
+                        <span class="status-dot"></span>
+
+                        Local engine
+
+                    </span>
+
+                    <button type="button"
+                            class="icon-button"
+                            id="theme-toggle"
+                            aria-label="Toggle colour theme">
+
+                        <svg class="icon">
+                            <use href="#icon-sun"/>
+                        </svg>
+
+                    </button>
+
+                    <button type="button"
+                            class="icon-button"
+                            id="fullscreen-toggle"
+                            aria-label="Toggle fullscreen">
+
+                        <svg class="icon">
+                            <use href="#icon-fullscreen"/>
+                        </svg>
+
+                    </button>
+
+                    <div class="profile-avatar"
+                         title="StockVision workspace">
+
+                        SV
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- ==================================
+                 PAGE HEADING
+            =================================== -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <div class="eyebrow">
+
+                        <span class="eyebrow-dot"></span>
+
+                        FINANCIAL INTELLIGENCE
+
+                    </div>
+
+                    <h1 id="page-title">
+                        Market overview
+                    </h1>
+
+                    <p id="page-description">
+
+                        Explore market movements,
+                        model insights and AI-powered forecasts.
+
                     </p>
 
                 </div>
 
-                <div class="forecast-result">
+                <div class="date-display">
 
-                    <span>FORECASTED ADJUSTED CLOSE</span>
+                    <svg class="icon">
+                        <use href="#icon-clock"/>
+                    </svg>
 
-                    <h2 id="forecast-price">—</h2>
-
-                    <p id="forecast-detail">Select a company.</p>
-
-                    <small id="data-source"></small>
+                    <span id="current-date">
+                        Local date
+                    </span>
 
                 </div>
 
-                <div id="prediction-warning"
-                     class="warning"
+            </div>
+
+
+            <!-- ==================================
+                 CUSTOM STOCK SELECTOR
+            =================================== -->
+
+            <div class="asset-toolbar">
+
+                <div class="asset-picker"
+                     id="asset-picker">
+
+                    <!-- Existing backend-compatible select -->
+
+                    <select id="stock-select"
+                            aria-label="Select stock"
+                            hidden>
+
+                        <optgroup label="NASDAQ">
+
+                            <option value="AAPL" selected>
+                                Apple Inc. (AAPL)
+                            </option>
+
+                            <option value="MSFT">
+                                Microsoft Corporation (MSFT)
+                            </option>
+
+                            <option value="GOOGL">
+                                Alphabet Inc. (GOOGL)
+                            </option>
+
+                            <option value="AMZN">
+                                Amazon (AMZN)
+                            </option>
+
+                            <option value="NVDA">
+                                NVIDIA Corporation (NVDA)
+                            </option>
+
+                            <option value="TSLA">
+                                Tesla Inc. (TSLA)
+                            </option>
+
+                        </optgroup>
+
+                        <optgroup label="NSE">
+
+                            <option value="RELIANCE.NS">
+                                Reliance Industries
+                            </option>
+
+                            <option value="TCS.NS">
+                                Tata Consultancy Services
+                            </option>
+
+                            <option value="INFY.NS">
+                                Infosys
+                            </option>
+
+                            <option value="HDFCBANK.NS">
+                                HDFC Bank
+                            </option>
+
+                        </optgroup>
+
+                    </select>
+
+
+                    <!-- Custom selector trigger -->
+
+                    <button type="button"
+                            class="asset-trigger"
+                            id="asset-trigger"
+                            aria-expanded="false"
+                            aria-controls="asset-dropdown">
+
+                        <div class="company-mark"
+                             id="company-mark">
+
+                            A
+
+                        </div>
+
+                        <div class="asset-identity">
+
+                            <strong id="company-name">
+                                Apple Inc.
+                            </strong>
+
+                            <small id="company-meta">
+                                AAPL · NASDAQ · USD
+                            </small>
+
+                        </div>
+
+                        <svg class="icon asset-chevron">
+                            <use href="#icon-chevron"/>
+                        </svg>
+
+                    </button>
+
+
+                    <!-- Premium dropdown -->
+
+                    <div class="asset-dropdown"
+                         id="asset-dropdown"
+                         hidden>
+
+                        <div class="dropdown-heading">
+
+                            <div>
+
+                                <h3>Select an asset</h3>
+
+                                <p>
+                                    Explore supported equities
+                                </p>
+
+                            </div>
+
+                            <button type="button"
+                                    class="icon-button"
+                                    id="asset-close"
+                                    aria-label="Close selector">
+
+                                <svg class="icon">
+                                    <use href="#icon-close"/>
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="asset-search-wrapper">
+
+                            <svg class="icon">
+                                <use href="#icon-search"/>
+                            </svg>
+
+                            <input type="search"
+                                   id="asset-search"
+                                   placeholder="Search company or ticker..."
+                                   autocomplete="off"
+                                   aria-label="Search companies">
+
+                            <kbd>ESC</kbd>
+
+                        </div>
+
+
+                        <div class="market-filters">
+
+                            <button type="button"
+                                    class="market-filter active"
+                                    data-market="all">
+
+                                All assets
+
+                            </button>
+
+                            <button type="button"
+                                    class="market-filter"
+                                    data-market="NASDAQ">
+
+                                US market
+
+                            </button>
+
+                            <button type="button"
+                                    class="market-filter"
+                                    data-market="NSE">
+
+                                Indian market
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="asset-list"
+                             id="asset-list">
+
+                            <!-- Generated by JavaScript -->
+
+                        </div>
+
+
+                        <div class="dropdown-footer">
+
+                            <svg class="icon">
+                                <use href="#icon-globe"/>
+                            </svg>
+
+                            <span>
+                                10 equities across 2 exchanges
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="asset-toolbar-right">
+
+                    <div class="market-pill">
+
+                        <svg class="icon">
+                            <use href="#icon-globe"/>
+                        </svg>
+
+                        NASDAQ / NSE
+
+                    </div>
+
+                    <div class="market-pill">
+
+                        <svg class="icon">
+                            <use href="#icon-cpu"/>
+                        </svg>
+
+                        LSTM Model
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 OVERVIEW
+            =================================== -->
+
+            <section id="overview"
+                     class="dashboard-view active">
+
+
+                <!-- Financial metric cards -->
+
+                <div class="cards overview-cards">
+
+                    <article class="metric-card">
+
+                        <div class="metric-top">
+
+                            <span>Reference price</span>
+
+                            <div class="metric-icon">
+
+                                <svg class="icon">
+                                    <use href="#icon-wallet"/>
+                                </svg>
+
+                            </div>
+
+                        </div>
+
+                        <h2 id="last-price">—</h2>
+
+                        <small id="price-date">—</small>
+
+                        <div class="sparkline"
+                             id="price-sparkline">
+                        </div>
+
+                    </article>
+
+
+                    <article class="metric-card forecast-metric">
+
+                        <div class="metric-top">
+
+                            <span>AI predicted price</span>
+
+                            <div class="metric-icon purple">
+
+                                <svg class="icon">
+                                    <use href="#icon-sparkles"/>
+                                </svg>
+
+                            </div>
+
+                        </div>
+
+                        <h2 id="predicted-price">—</h2>
+
+                        <small id="prediction-date">—</small>
+
+                        <div class="metric-decoration"></div>
+
+                    </article>
+
+
+                    <article class="metric-card">
+
+                        <div class="metric-top">
+
+                            <span>Expected movement</span>
+
+                            <div class="metric-icon green">
+
+                                <svg class="icon">
+                                    <use href="#icon-arrow-up"/>
+                                </svg>
+
+                            </div>
+
+                        </div>
+
+                        <h2 id="predicted-change">—</h2>
+
+                        <small id="trend">—</small>
+
+                    </article>
+
+
+                    <article class="metric-card">
+
+                        <div class="metric-top">
+
+                            <span>Model MAPE</span>
+
+                            <div class="metric-icon purple">
+
+                                <svg class="icon">
+                                    <use href="#icon-bars"/>
+                                </svg>
+
+                            </div>
+
+                        </div>
+
+                        <h2 id="overview-mape">—</h2>
+
+                        <small>Historical test error</small>
+
+                    </article>
+
+                </div>
+
+
+                <!-- Main trading workspace -->
+
+                <div class="trading-grid">
+
+
+                    <!-- Market chart -->
+
+                    <article class="panel market-panel"
+                             id="market-panel">
+
+                        <div class="panel-header">
+
+                            <div>
+
+                                <h3>Market performance</h3>
+
+                                <p>
+                                    Historical price movement
+                                </p>
+
+                            </div>
+
+                            <button type="button"
+                                    class="icon-button"
+                                    id="expand-chart"
+                                    aria-label="Expand chart">
+
+                                <svg class="icon">
+                                    <use href="#icon-fullscreen"/>
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="chart-toolbar">
+
+                            <!-- Backend-compatible controls -->
+
+                            <select id="period" hidden>
+
+                                <option value="30">
+                                    1 Month
+                                </option>
+
+                                <option value="90">
+                                    3 Months
+                                </option>
+
+                                <option value="252" selected>
+                                    1 Year
+                                </option>
+
+                                <option value="all">
+                                    All
+                                </option>
+
+                            </select>
+
+                            <select id="chart-type" hidden>
+
+                                <option value="line">
+                                    Line
+                                </option>
+
+                                <option value="candle" selected>
+                                    Candlestick
+                                </option>
+
+                            </select>
+
+
+                            <!-- Custom period controls -->
+
+                            <div class="segmented-control">
+
+                                <button type="button"
+                                        data-period="30">
+
+                                    1M
+
+                                </button>
+
+                                <button type="button"
+                                        data-period="90">
+
+                                    3M
+
+                                </button>
+
+                                <button type="button"
+                                        data-period="252"
+                                        class="active">
+
+                                    1Y
+
+                                </button>
+
+                                <button type="button"
+                                        data-period="all">
+
+                                    ALL
+
+                                </button>
+
+                            </div>
+
+
+                            <div class="segmented-control">
+
+                                <button type="button"
+                                        data-chart="line"
+                                        aria-label="Line chart">
+
+                                    <svg class="icon">
+                                        <use href="#icon-chart"/>
+                                    </svg>
+
+                                </button>
+
+                                <button type="button"
+                                        data-chart="candle"
+                                        class="active"
+                                        aria-label="Candlestick chart">
+
+                                    <svg class="icon">
+                                        <use href="#icon-candle"/>
+                                    </svg>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <div id="historical-chart"
+                             class="chart">
+                        </div>
+
+
+                        <div class="chart-extras">
+
+                            <label class="toggle-label">
+
+                                <input type="checkbox"
+                                       id="show-average"
+                                       checked>
+
+                                <span class="toggle-switch"></span>
+
+                                SMA 20
+
+                            </label>
+
+                            <label class="toggle-label">
+
+                                <input type="checkbox"
+                                       id="show-volume"
+                                       checked>
+
+                                <span class="toggle-switch"></span>
+
+                                Volume
+
+                            </label>
+
+                        </div>
+
+                        <div id="volume-chart"
+                             class="volume-chart">
+                        </div>
+
+                        <p id="market-source"
+                           class="muted">
+                        </p>
+
+                    </article>
+
+
+                    <!-- AI prediction panel -->
+
+                    <article class="panel ai-panel"
+                             id="forecast-panel">
+
+                        <div class="ai-panel-header">
+
+                            <div class="ai-orb">
+
+                                <svg class="icon">
+                                    <use href="#icon-sparkles"/>
+                                </svg>
+
+                            </div>
+
+                            <span class="ai-label">
+                                AI POWERED
+                            </span>
+
+                        </div>
+
+                        <h3>AI Forecast</h3>
+
+                        <p class="ai-description">
+
+                            Next-session price prediction
+                            using our multivariate LSTM model.
+
+                        </p>
+
+
+                        <div class="forecast-result">
+
+                            <span>ESTIMATED CLOSING PRICE</span>
+
+                            <h2 id="forecast-price"
+                                aria-live="polite">
+
+                                —
+
+                            </h2>
+
+                            <p id="forecast-detail">
+
+                                Initializing model...
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="forecast-settings">
+
+                            <label for="prediction-mode">
+                                DATA SOURCE
+                            </label>
+
+                            <select id="prediction-mode">
+
+                                <option value="historical">
+                                    Saved historical data
+                                </option>
+
+                                <option value="latest">
+                                    Latest available market data
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <button type="button"
+                                class="primary-button"
+                                id="predict-button">
+
+                            <svg class="icon">
+                                <use href="#icon-zap"/>
+                            </svg>
+
+                            Generate forecast
+
+                        </button>
+
+
+                        <div class="ai-model-info">
+
+                            <div>
+
+                                <span>Architecture</span>
+
+                                <strong>LSTM</strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Lookback</span>
+
+                                <strong>60 sessions</strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Technical features</span>
+
+                                <strong>12</strong>
+
+                            </div>
+
+                        </div>
+
+                        <p id="data-source"
+                           class="muted">
+                        </p>
+
+                        <div id="prediction-warning"
+                             class="warning"
+                             role="status"
+                             hidden>
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <!-- Quick platform summary -->
+
+                <div class="insight-grid">
+
+                    <article class="panel insight-card">
+
+                        <div class="insight-icon">
+
+                            <svg class="icon">
+                                <use href="#icon-globe"/>
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h3>Global market coverage</h3>
+
+                            <p>
+                                6 US equities and 4 Indian equities
+                            </p>
+
+                        </div>
+
+                        <strong>10</strong>
+
+                    </article>
+
+
+                    <article class="panel insight-card">
+
+                        <div class="insight-icon">
+
+                            <svg class="icon">
+                                <use href="#icon-cpu"/>
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h3>Multivariate intelligence</h3>
+
+                            <p>
+                                Technical indicators and historical returns
+                            </p>
+
+                        </div>
+
+                        <strong>12</strong>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 MARKET ANALYSIS VIEW
+            =================================== -->
+
+            <section id="market"
+                     class="dashboard-view"
                      hidden>
-                </div>
 
-            </div>
+                <div id="market-view-content">
 
-            <div class="panel">
-
-                <h3>Actual vs Predicted Prices</h3>
-
-                <p class="muted">
-                    Out-of-sample historical test results
-                </p>
-
-                <div id="prediction-chart" class="chart"></div>
-
-            </div>
-
-        </section>
-
-
-        <section id="performance">
-
-            <div class="section-heading">
-
-                <h2>Model Performance</h2>
-
-                <p id="test-period" class="muted">—</p>
-
-            </div>
-
-            <div class="cards performance-cards">
-
-                <div class="metric-card">
-
-                    <span>Mean Absolute Error</span>
-
-                    <h2 id="mae">—</h2>
-
-                    <small>MAE</small>
-
-                </div>
-
-                <div class="metric-card">
-
-                    <span>Root Mean Square Error</span>
-
-                    <h2 id="rmse">—</h2>
-
-                    <small>RMSE</small>
-
-                </div>
-
-                <div class="metric-card">
-
-                    <span>Percentage Error</span>
-
-                    <h2 id="mape">—</h2>
-
-                    <small>MAPE</small>
-
-                </div>
-
-                <div class="metric-card">
-
-                    <span>R² Score</span>
-
-                    <h2 id="r2">—</h2>
-
-                    <small>Coefficient of determination</small>
-
-                </div>
-
-                <div class="metric-card">
-
-                    <span>Directional Accuracy</span>
-
-                    <h2 id="directional-accuracy">—</h2>
-
-                    <small>Correct movement direction</small>
-
-                </div>
-
-            </div>
-
-            <div class="two-columns">
-
-                <div class="panel">
-
-                    <h3>Training & Validation Loss</h3>
-
-                    <img id="training-image"
-                         class="evaluation-image"
-                         alt="Training loss graph">
+                    <!-- Market panel relocated here
+                         when this view is selected -->
 
                 </div>
 
                 <div class="panel">
 
-                    <h3>Prediction Error Analysis</h3>
+                    <div class="panel-header">
 
-                    <img id="error-image"
-                         class="evaluation-image"
-                         alt="Prediction error graph">
+                        <div>
+
+                            <h3>Understanding market indicators</h3>
+
+                            <p>
+                                Technical analysis reference
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="indicator-grid">
+
+                        <div class="indicator-card">
+
+                            <span>SMA 20</span>
+
+                            <h3>Moving average</h3>
+
+                            <p>
+
+                                Average closing price across
+                                the previous 20 trading sessions.
+
+                            </p>
+
+                        </div>
+
+                        <div class="indicator-card">
+
+                            <span>VOLUME</span>
+
+                            <h3>Trading activity</h3>
+
+                            <p>
+
+                                Number of shares traded
+                                during a market session.
+
+                            </p>
+
+                        </div>
+
+                        <div class="indicator-card">
+
+                            <span>OHLC</span>
+
+                            <h3>Candlestick analysis</h3>
+
+                            <p>
+
+                                Opening, highest, lowest and
+                                closing prices of each session.
+
+                            </p>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
-            </div>
+            </section>
 
-            <div class="panel">
 
-                <div class="toolbar">
+            <!-- ==================================
+                 AI FORECAST VIEW
+            =================================== -->
 
-                    <h3>Baseline Model Comparison</h3>
+            <section id="forecast"
+                     class="dashboard-view"
+                     hidden>
+
+                <div id="forecast-view-content">
+
+                    <!-- Forecast panel relocated here
+                         when this view is selected -->
+
+                </div>
+
+                <article class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <h3>Actual vs predicted prices</h3>
+
+                            <p>
+                                Historical test-set predictions
+                            </p>
+
+                        </div>
+
+                        <span class="subtle-badge">
+                            MODEL VALIDATION
+                        </span>
+
+                    </div>
+
+                    <div id="prediction-chart"
+                         class="chart">
+                    </div>
+
+                </article>
+
+                <div class="research-note">
+
+                    <svg class="icon">
+                        <use href="#icon-info"/>
+                    </svg>
+
+                    <p>
+
+                        Forecasts are statistical estimates.
+                        Historical model performance does not
+                        guarantee future market outcomes.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 MODEL PERFORMANCE VIEW
+            =================================== -->
+
+            <section id="performance"
+                     class="dashboard-view"
+                     hidden>
+
+                <div class="section-toolbar">
+
+                    <div>
+
+                        <h3>Evaluation metrics</h3>
+
+                        <p id="test-period"
+                           class="muted">
+
+                            —
+
+                        </p>
+
+                    </div>
 
                     <a id="download-report"
-                       class="secondary-button">
+                       class="secondary-button"
+                       download>
 
-                        ↓ Download CSV
+                        <svg class="icon">
+                            <use href="#icon-download"/>
+                        </svg>
 
-                    </a>
-
-                </div>
-
-                <div class="table-wrapper">
-
-                    <table>
-
-                        <thead>
-
-                            <tr>
-
-                                <th>Metric</th>
-
-                                <th>Advanced LSTM</th>
-
-                                <th>Persistence Baseline</th>
-
-                                <th>Original LSTM (Apple)</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody id="comparison-body"></tbody>
-
-                    </table>
-
-                </div>
-
-                <p id="baseline-message"
-                   class="research-note">
-                </p>
-
-                <img id="comparison-image"
-                     class="evaluation-image"
-                     alt="Model comparison graph">
-
-            </div>
-
-        </section>
-
-
-        <section id="comparison">
-
-            <div class="section-heading">
-
-                <h2>All Stock Models</h2>
-
-                <p class="muted">
-                    Comparative evaluation across ten companies
-                </p>
-
-            </div>
-
-            <div class="panel">
-
-                <div class="toolbar">
-
-                    <h3>Performance Summary</h3>
-
-                    <a href="/api/download-summary"
-                       class="secondary-button">
-
-                        ↓ Download Summary
+                        Export report
 
                     </a>
 
                 </div>
 
-                <div id="summary-chart" class="chart"></div>
 
-                <div class="table-wrapper">
+                <div class="cards performance-cards">
 
-                    <table>
+                    <article class="metric-card">
 
-                        <thead>
+                        <span>Mean Absolute Error</span>
 
-                            <tr>
+                        <h2 id="mae">—</h2>
 
-                                <th>Stock</th>
+                        <small>MAE · Lower is better</small>
 
-                                <th>Currency</th>
+                    </article>
 
-                                <th>MAE</th>
+                    <article class="metric-card">
 
-                                <th>MAPE</th>
+                        <span>Root Mean Square Error</span>
 
-                                <th>R²</th>
+                        <h2 id="rmse">—</h2>
 
-                                <th>Direction</th>
+                        <small>RMSE · Lower is better</small>
 
-                                <th>Beats Baseline</th>
+                    </article>
 
-                            </tr>
+                    <article class="metric-card">
 
-                        </thead>
+                        <span>Percentage Error</span>
 
-                        <tbody id="summary-body"></tbody>
+                        <h2 id="mape">—</h2>
 
-                    </table>
+                        <small>MAPE · Lower is better</small>
 
-                </div>
+                    </article>
 
-            </div>
+                    <article class="metric-card">
 
-        </section>
+                        <span>R² Score</span>
 
+                        <h2 id="r2">—</h2>
 
-        <section id="about">
+                        <small>Coefficient of determination</small>
 
-            <div class="section-heading">
+                    </article>
 
-                <h2>About Our Project</h2>
+                    <article class="metric-card">
 
-            </div>
+                        <span>Directional Accuracy</span>
 
-            <div class="two-columns">
+                        <h2 id="directional-accuracy">—</h2>
 
-                <div class="panel">
+                        <small>Correct price direction</small>
 
-                    <div class="eyebrow">CAPSTONE PROJECT</div>
-
-                    <h2>AI Stock Market Predictor</h2>
-
-                    <p class="muted">
-
-                        A multivariate deep learning system
-                        for next-session stock price forecasting
-                        using historical market data and
-                        technical indicators.
-
-                    </p>
-
-                    <h3>Project Team</h3>
-
-                    <p>Sheikh Aatif Hussain</p>
-
-                    <p>Aditya Singh Thakur</p>
-
-                    <p>Snehil Chandra</p>
-
-                    <p>Nandini Mishra</p>
-
-                    <h3>Project Guide</h3>
-
-                    <p>Prof. Neha Taori</p>
-
-                    <p class="muted">
-
-                        Department of Computer Science & Engineering<br>
-
-                        Shri Shankaracharya Technical Campus, Bhilai
-
-                    </p>
+                    </article>
 
                 </div>
 
-                <div class="panel">
 
-                    <h3>Technology Stack</h3>
+                <div class="two-columns">
 
-                    <div class="tags">
+                    <article class="panel">
 
-                        <span>Python</span>
+                        <div class="panel-header">
 
-                        <span>TensorFlow</span>
+                            <div>
 
-                        <span>Keras</span>
+                                <h3>Training performance</h3>
 
-                        <span>Flask</span>
+                                <p>
+                                    Training and validation loss
+                                </p>
 
-                        <span>Scikit-learn</span>
+                            </div>
 
-                        <span>Pandas</span>
+                        </div>
 
-                        <span>NumPy</span>
+                        <img id="training-image"
+                             class="evaluation-image"
+                             alt="Training and validation loss">
 
-                        <span>Yahoo Finance</span>
+                    </article>
 
-                        <span>Plotly</span>
 
-                        <span>HTML / CSS / JS</span>
+                    <article class="panel">
+
+                        <div class="panel-header">
+
+                            <div>
+
+                                <h3>Prediction errors</h3>
+
+                                <p>
+                                    Test-set error distribution
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <img id="error-image"
+                             class="evaluation-image"
+                             alt="Prediction error chart">
+
+                    </article>
+
+                </div>
+
+
+                <article class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <h3>Benchmark comparison</h3>
+
+                            <p>
+                                Advanced LSTM versus persistence
+                                and original model where available
+                            </p>
+
+                        </div>
 
                     </div>
 
-                    <h3>Prediction Pipeline</h3>
+                    <div class="table-wrapper">
 
-                    <div class="pipeline">
+                        <table>
 
-                        <div>Historical Market Data</div>
+                            <thead>
 
-                        <span>↓</span>
+                                <tr>
 
-                        <div>Technical Feature Engineering</div>
+                                    <th>Metric</th>
 
-                        <span>↓</span>
+                                    <th>Advanced LSTM</th>
 
-                        <div>Feature Standardization</div>
+                                    <th>Persistence baseline</th>
 
-                        <span>↓</span>
+                                    <th>Original model</th>
 
-                        <div>Multivariate LSTM Model</div>
+                                </tr>
 
-                        <span>↓</span>
+                            </thead>
 
-                        <div>Next-Session Price Forecast</div>
+                            <tbody id="comparison-body">
+                            </tbody>
+
+                        </table>
 
                     </div>
 
+                    <p id="baseline-message"
+                       class="research-note">
+                    </p>
+
+                    <img id="comparison-image"
+                         class="evaluation-image"
+                         alt="Model benchmark comparison">
+
+                </article>
+
+            </section>
+
+
+            <!-- ==================================
+                 STOCK COMPARISON VIEW
+            =================================== -->
+
+            <section id="comparison"
+                     class="dashboard-view"
+                     hidden>
+
+                <div class="cards comparison-cards">
+
+                    <article class="metric-card">
+
+                        <span>Supported equities</span>
+
+                        <h2>10</h2>
+
+                        <small>Individually trained models</small>
+
+                    </article>
+
+                    <article class="metric-card">
+
+                        <span>US market</span>
+
+                        <h2>6</h2>
+
+                        <small>NASDAQ listed equities</small>
+
+                    </article>
+
+                    <article class="metric-card">
+
+                        <span>Indian market</span>
+
+                        <h2>4</h2>
+
+                        <small>NSE listed equities</small>
+
+                    </article>
+
                 </div>
 
-            </div>
 
-        </section>
+                <article class="panel">
 
-        <footer>
+                    <div class="panel-header">
 
-            StockVision AI · Academic Research Project
+                        <div>
 
-            <p>
+                            <h3>Cross-stock model performance</h3>
 
-                Experimental forecasts are not guaranteed
-                and should not be used as investment advice.
+                            <p>
+                                Comparison by percentage prediction error
+                            </p>
 
-            </p>
+                        </div>
 
-        </footer>
+                    </div>
 
-    </main>
+                    <div id="summary-chart"
+                         class="chart">
+                    </div>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+                </article>
+
+
+                <article class="panel">
+
+                    <div class="panel-header">
+
+                        <div>
+
+                            <h3>Model leaderboard</h3>
+
+                            <p>
+                                Evaluation results across all supported assets
+                            </p>
+
+                        </div>
+
+                        <a href="/api/download-summary"
+                           class="secondary-button"
+                           download>
+
+                            <svg class="icon">
+                                <use href="#icon-download"/>
+                            </svg>
+
+                            Export CSV
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Asset</th>
+
+                                    <th>Currency</th>
+
+                                    <th>MAE</th>
+
+                                    <th>MAPE</th>
+
+                                    <th>R²</th>
+
+                                    <th>Direction</th>
+
+                                    <th>Beats baseline MAE</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="summary-body">
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- ==================================
+                 ABOUT PLATFORM VIEW
+            =================================== -->
+
+            <section id="about"
+                     class="dashboard-view"
+                     hidden>
+
+                <article class="panel about-hero">
+
+                    <img src="{{ url_for('static', filename='logo.svg') }}"
+                         class="about-logo"
+                         alt="StockVision AI">
+
+                    <span class="subtle-badge">
+                        VERSION 2.0
+                    </span>
+
+                    <h2>StockVision AI</h2>
+
+                    <p>
+
+                        Intelligent market analytics powered
+                        by deep learning.
+
+                    </p>
+
+                    <p class="muted">
+
+                        StockVision AI is a stock market
+                        forecasting and financial analytics
+                        platform developed using multivariate
+                        Long Short-Term Memory neural networks,
+                        historical market data and technical
+                        indicators.
+
+                    </p>
+
+                </article>
+
+
+                <div class="two-columns">
+
+                    <article class="panel">
+
+                        <h3>Development team</h3>
+
+                        <div class="team-list">
+
+                            <div class="team-member">
+
+                                <span class="team-avatar">SH</span>
+
+                                <div>
+
+                                    <strong>
+                                        Sheikh Aatif Hussain
+                                    </strong>
+
+                                    <small>Project member</small>
+
+                                </div>
+
+                            </div>
+
+                            <div class="team-member">
+
+                                <span class="team-avatar">AT</span>
+
+                                <div>
+
+                                    <strong>
+                                        Aditya Singh Thakur
+                                    </strong>
+
+                                    <small>Project member</small>
+
+                                </div>
+
+                            </div>
+
+                            <div class="team-member">
+
+                                <span class="team-avatar">SC</span>
+
+                                <div>
+
+                                    <strong>Snehil Chandra</strong>
+
+                                    <small>Project member</small>
+
+                                </div>
+
+                            </div>
+
+                            <div class="team-member">
+
+                                <span class="team-avatar">NM</span>
+
+                                <div>
+
+                                    <strong>Nandini Mishra</strong>
+
+                                    <small>Project member</small>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="guide-info">
+
+                            <span>PROJECT GUIDE</span>
+
+                            <h3>Prof. Neha Taori</h3>
+
+                            <p class="muted">
+
+                                Shri Shankaracharya Technical
+                                Campus, Bhilai
+
+                            </p>
+
+                        </div>
+
+                    </article>
+
+
+                    <article class="panel">
+
+                        <h3>Technology stack</h3>
+
+                        <div class="tags">
+
+                            <span>Python</span>
+                            <span>TensorFlow</span>
+                            <span>Keras</span>
+                            <span>LSTM</span>
+                            <span>Flask</span>
+                            <span>Pandas</span>
+                            <span>NumPy</span>
+                            <span>Scikit-learn</span>
+                            <span>Plotly</span>
+                            <span>JavaScript</span>
+                            <span>HTML5</span>
+                            <span>CSS3</span>
+                            <span>Yahoo Finance</span>
+
+                        </div>
+
+                        <h3>Prediction pipeline</h3>
+
+                        <div class="pipeline">
+
+                            <div>Market data collection</div>
+
+                            <span>↓</span>
+
+                            <div>Data preprocessing</div>
+
+                            <span>↓</span>
+
+                            <div>Technical feature engineering</div>
+
+                            <span>↓</span>
+
+                            <div>Multivariate LSTM inference</div>
+
+                            <span>↓</span>
+
+                            <div>AI price forecast</div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 FOOTER
+            =================================== -->
+
+            <footer class="main-footer">
+
+                <div>
+
+                    StockVision AI
+
+                    <span>·</span>
+
+                    Market intelligence platform
+
+                </div>
+
+                <p>
+
+                    For research and educational purposes.
+                    Not financial or investment advice.
+
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- Notification container -->
+
+    <div id="toast-container"
+         class="toast-container"
+         aria-live="polite">
+    </div>
+
+
+    <!-- Application JavaScript -->
+
+    <script src="{{ url_for('static', filename='script.js') }}">
+    </script>
 
 </body>
 

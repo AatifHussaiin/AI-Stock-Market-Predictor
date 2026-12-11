@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+        width="64"
+        height="64"
+        viewBox="0 0 64 64">
+
+        
+    <g fill="none"
+       stroke="#A3E635"
+       stroke-width="4"
+       stroke-linecap="round"
+       stroke-linejoin="round">
+
+        <path d="M5 32
+                 Q30 5 57 31
+                 Q36 57 13 39"/>
+
+        <path d="M15 32
+                 Q32 15 47 32
+                 Q32 47 22 35"/>
+
+        <path d="M25 31
+                 Q32 24 39 32
+                 Q32 40 27 34"/>
+
+        <path d="M32 7 V19"/>
+
+    </g>
+
+
+    </svg>

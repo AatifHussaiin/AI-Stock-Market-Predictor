@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+        width="64"
+        height="64"
+        viewBox="0 0 64 64">
+
+        
+    <path fill="#FB7185"
+        d="M5 12
+           Q32 0 59 12
+           L55 19
+           Q32 9 9 19Z"/>
+
+    <path fill="#FB7185"
+        d="M13 23
+           Q32 15 51 23
+           L47 29
+           L38 26
+           L32 59
+           L26 26
+           L17 29Z"/>
+
+
+    </svg>

@@ -1,0 +1,102 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="64"
+     height="64"
+     viewBox="0 0 64 64"
+     fill="none">
+
+    <defs>
+
+        <linearGradient id="background"
+                        x1="0"
+                        y1="0"
+                        x2="64"
+                        y2="64"
+                        gradientUnits="userSpaceOnUse">
+
+            <stop offset="0%" stop-color="#A78BFA"/>
+
+            <stop offset="55%" stop-color="#8055E8"/>
+
+            <stop offset="100%" stop-color="#6036C7"/>
+
+        </linearGradient>
+
+        <linearGradient id="symbol"
+                        x1="12"
+                        y1="15"
+                        x2="48"
+                        y2="50"
+                        gradientUnits="userSpaceOnUse">
+
+            <stop offset="0%" stop-color="#FFFFFF"/>
+
+            <stop offset="100%" stop-color="#E9DFFF"/>
+
+        </linearGradient>
+
+    </defs>
+
+    <!-- Premium rounded background -->
+
+    <rect x="1"
+          y="1"
+          width="62"
+          height="62"
+          rx="17"
+          fill="url(#background)"/>
+
+    <!-- Subtle outer border -->
+
+    <rect x="1.5"
+          y="1.5"
+          width="61"
+          height="61"
+          rx="16.5"
+          stroke="#FFFFFF"
+          stroke-opacity="0.18"/>
+
+    <!-- Decorative background rings -->
+
+    <circle cx="57"
+            cy="7"
+            r="25"
+            stroke="#FFFFFF"
+            stroke-opacity="0.08"/>
+
+    <circle cx="57"
+            cy="7"
+            r="33"
+            stroke="#FFFFFF"
+            stroke-opacity="0.06"/>
+
+    <!-- Vision symbol -->
+
+    <path d="M13 19L26 45L38 19"
+          stroke="url(#symbol)"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <!-- Financial growth arrow -->
+
+    <path d="M33 38L44 27L51 27"
+          stroke="#DDD6FE"
+          stroke-width="3.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <path d="M44 20H51V27"
+          stroke="#DDD6FE"
+          stroke-width="3.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <!-- AI node -->
+
+    <circle cx="49"
+            cy="44"
+            r="3"
+            fill="#DDD6FE"/>
+
+</svg>

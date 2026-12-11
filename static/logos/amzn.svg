@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+        width="64"
+        height="64"
+        viewBox="0 0 64 64">
+
+        
+    <text x="32" y="43"
+          text-anchor="middle"
+          font-family="Arial, sans-serif"
+          font-size="51"
+          font-weight="bold"
+          fill="#FFFFFF">a</text>
+
+    <path d="M9 47 Q31 61 54 46"
+          fill="none"
+          stroke="#FF9900"
+          stroke-width="4"
+          stroke-linecap="round"/>
+
+    <path d="M46 45 L55 44 L54 53"
+          fill="none"
+          stroke="#FF9900"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+
+    </svg>
