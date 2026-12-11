@@ -1,8 +1,38 @@
+
+# Python virtual environment
 venv/
+.venv/
+
+# Python cache files
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Environment variables and secrets
 .env
-*.csv
-*.xlsx
-*.pkl
-*.h5
+.env.*
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+
+# Generated training arrays
+data/processed/*.npy
+
+# Temporary model checkpoints
+models/checkpoints/
+
+# Backup folders
+backups/

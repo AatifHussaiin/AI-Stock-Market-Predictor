@@ -1,0 +1,18 @@
+{
+    "ticker": "AAPL",
+    "company": "Apple Inc.",
+    "total_records": 1254,
+    "testing_records": 251,
+    "lookback": 60,
+    "mae": 15.028946469979457,
+    "rmse": 18.69116972189716,
+    "mape": 5.196486704564633,
+    "r2": 0.44424823721380136,
+    "baseline_mae": 3.0976723598768956,
+    "baseline_rmse": 4.435976682709362,
+    "baseline_mape": 1.118893995739451,
+    "last_date": "2026-08-31",
+    "last_closing_price": 315.3599853515625,
+    "next_predicted_price": 285.3576965332031,
+    "predicted_change": -9.513663816578664
+}
